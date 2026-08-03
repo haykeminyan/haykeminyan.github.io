@@ -275,7 +275,7 @@
         <span class="prompt">hayk@eminyan:~$</span>
         <input id="cmdInput" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal command input">
       </div>
-      <div class="hint" id="hint" style="display:none;">type <span class="out-hi">help</span> to jump around — about · stack · projects · experience · contact · rm -rf</div>
+      <div class="hint" id="hint" style="display:none;">type <span class="out-hi">help</span> to jump around — cv · about · stack · projects · experience · contact · rm -rf</div>
     </div>
   </div>
 </div>
@@ -378,6 +378,11 @@
     </div>
   </section>
 
+<section id="cv" class="block">
+    <h2><span class="cmd">$</span> cat cv.pdf</h2>
+        <a href="https://drive.google.com/file/d/19aCDGdnl0Dgk9oK7tLaJ06Ou4xqYpVt5/view?usp=drive_link">click me</a>
+</section>
+
 <section id="rm_rf" class="block">
     <h2><span class="cmd">$</span> rm -rf /</h2>
     <div class="contact-grid">
@@ -452,7 +457,7 @@
 
   var routes = {
     about: '#about', stack: '#stack', projects: '#projects',
-    experience: '#experience', contact: '#contact', 'rm -rf': '#rm_rf'
+    experience: '#experience', contact: '#contact', cv: '#cv', 'rm -rf': '#rm_rf'
   };
 
   input && input.addEventListener('keydown', function (e) {
@@ -465,7 +470,7 @@
     outEl.appendChild(echo);
 
     if (val === 'help') {
-      renderOutputBlock(['available: about, stack, projects, experience, contact, clear, rm -rf'], true);
+      renderOutputBlock(['available: cv, about, stack, projects, experience, contact, clear, rm -rf'], true);
     } else if (val === 'clear') {
       outEl.innerHTML = '';
     } else if (routes[val]) {
