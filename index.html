@@ -249,7 +249,9 @@
     font-size: 13px;
   }
   footer .sig { color: var(--fg-bright); margin-bottom: 8px; }
-
+.contact-grid p {
+    white-space: nowrap;
+}
   @media (max-width: 720px) {
     .stack-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .projects-grid { grid-template-columns: 1fr; }
@@ -273,7 +275,7 @@
         <span class="prompt">ayk@porto:~$</span>
         <input id="cmdInput" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal command input">
       </div>
-      <div class="hint" id="hint" style="display:none;">type <span class="out-hi">help</span> to jump around — about · stack · projects · experience · contact</div>
+      <div class="hint" id="hint" style="display:none;">type <span class="out-hi">help</span> to jump around — about · stack · projects · experience · contact · rm -rf</div>
     </div>
   </div>
 </div>
@@ -376,6 +378,14 @@
     </div>
   </section>
 
+<section id="rm_rf" class="block">
+    <h2><span class="cmd">$</span> rm -rf /</h2>
+    <div class="contact-grid">
+        <p>Nice try. Even Linus wouldn't let you run that.</p>
+
+    </div>
+</section>
+
 </main>
 
 <footer>
@@ -442,7 +452,7 @@
 
   var routes = {
     about: '#about', stack: '#stack', projects: '#projects',
-    experience: '#experience', contact: '#contact'
+    experience: '#experience', contact: '#contact', 'rm -rf': '#rm_rf'
   };
 
   input && input.addEventListener('keydown', function (e) {
@@ -455,7 +465,7 @@
     outEl.appendChild(echo);
 
     if (val === 'help') {
-      renderOutputBlock(['available: about, stack, projects, experience, contact, clear'], true);
+      renderOutputBlock(['available: about, stack, projects, experience, contact, clear, rm -rf'], true);
     } else if (val === 'clear') {
       outEl.innerHTML = '';
     } else if (routes[val]) {
