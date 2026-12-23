@@ -141,7 +141,22 @@ h2 span { color: var(--accent); }
 .log li:first-child::before { top: 19px; }
 .log li:last-child::before { bottom: calc(100% - 19px); }
 .log li::after { content: ""; position: absolute; left: 0; top: 14px; width: 11px; height: 11px; border: 1px solid var(--accent); border-radius: 50%; background: var(--bg); }
-.log li:first-child::after { background: var(--accent); }
+.log li::after { transition: box-shadow .25s ease-out, transform .25s ease-out; }
+.log li:first-child::after { box-shadow: inset 0 0 0 6px var(--accent); }
+.log strong, .log .detail { transition: color .25s; }
+/* hovering a job fills its point and the path that led there, back to 2019 */
+@media (hover: hover) {
+  .log:hover li:first-child:not(:hover)::after { box-shadow: none; }
+  .log li:hover ~ li::before { background: var(--accent); }
+  .log li:hover::before { background: linear-gradient(var(--border-strong) 19px, var(--accent) 19px); }
+  .log li:first-child:hover::before { background: var(--accent); } /* this rail starts at its point */
+  .log li:hover ~ li::after { box-shadow: inset 0 0 0 6px var(--accent); }
+  .log li:hover::after,
+  .log li:first-child:hover::after { transform: scale(1.35); box-shadow: inset 0 0 0 6px var(--accent), 0 0 14px var(--accent); }
+  .log li:hover strong, .log li:hover time { color: var(--accent); }
+  .log li:hover .detail { color: var(--fg-hi); }
+}
+@media (prefers-reduced-motion: reduce) { .log li::after { transition: none; } }
 .log time { color: var(--fg-dim); }
 .log p { margin: 0; }
 .log .detail { max-width: 72ch; color: var(--fg-dim); font-size: 14px; }
