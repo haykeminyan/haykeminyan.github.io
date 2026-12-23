@@ -13,7 +13,10 @@
   var input = document.getElementById('cmdInput');
 
   /* ---------- output ---------- */
+  var piped = null; // while a pipeline runs, output collects here instead
+
   function print(text, cls) {
+    if (piped) { piped.push(text); return null; }
     var div = document.createElement('div');
     div.className = 'line ' + (cls || 'out-hi');
     div.textContent = text;
@@ -48,13 +51,151 @@
   function readSection(id) {
     var content = document.querySelector('#' + id + ' .content');
     var rows = Array.from(content.querySelectorAll('.log li, .kv dt')).map(function (el) {
-      if (el.tagName === 'LI') return '* ' + el.children[0].textContent.padEnd(13) + el.children[1].textContent;
+      if (el.tagName === 'LI') {
+        return '* ' + el.querySelector('time').textContent.padEnd(13) + el.querySelector('.what').textContent +
+          '\n|   ' + el.querySelector('.detail').textContent;
+      }
       var dd = el.nextElementSibling;
       return el.textContent.padEnd(11) + (dd.querySelector('a') || dd).textContent;
     });
     return rows.length ? rows.join('\n') : content.innerText.replace(/\n{3,}/g, '\n\n').trim();
   }
   function openUrl(url) { window.open(url, '_blank', 'noopener'); }
+
+  /* ---------- a very small SQL ---------- */
+  function text(root, sel) { return root.querySelector(sel).textContent.trim(); }
+  var TABLES = {
+    projects: function () {
+      return Array.from(document.querySelectorAll('.panel')).map(function (p) {
+        return { name: text(p, 'h3'), url: text(p, '.domain'), stack: text(p, '.tags') };
+      });
+    },
+    experience: function () {
+      return Array.from(document.querySelectorAll('.log li')).map(function (li) {
+        var years = text(li, 'time').split(' – ');
+        return { since: Number(years[0]), until: years[1] || years[0], role: text(li, 'strong'), company: text(li, '.org') };
+      });
+    },
+    skills: function () {
+      return Array.from(document.querySelectorAll('.tree li')).map(function (li) {
+        return { skill: li.textContent, area: text(li.closest('div'), 'h3') };
+      });
+    }
+  };
+  var OPS = {
+    '=': function (a, b) { return a === b; },
+    '!=': function (a, b) { return a !== b; },
+    '>': function (a, b) { return a > b; },
+    '<': function (a, b) { return a < b; },
+    '>=': function (a, b) { return a >= b; },
+    '<=': function (a, b) { return a <= b; },
+    like: function (a, b) {
+      var pattern = b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.');
+      return new RegExp('^' + pattern + '$').test(a);
+    }
+  };
+  function query(sql) {
+    var m = /^select\s+(.+?)\s+from\s+(\w+)(?:\s+where\s+(\w+)\s*(>=|<=|!=|=|>|<|\s+i?like\s)\s*('[^']*'|\d+))?(?:\s+order\s+by\s+(\w+)(\s+desc|\s+asc)?)?(?:\s+limit\s+(\d+))?\s*;?$/i.exec(sql);
+    if (!m) throw new Error('syntax error. Try: select company, role from experience where since >= 2023');
+    var table = m[2].toLowerCase();
+    if (!Object.hasOwn(TABLES, table)) throw new Error('relation "' + table + '" does not exist. Tables: ' + Object.keys(TABLES).join(', '));
+    var rows = TABLES[table](), all = Object.keys(rows[0]);
+    function column(name) {
+      name = name.trim().toLowerCase();
+      if (all.indexOf(name) < 0) throw new Error('column "' + name + '" does not exist. Columns: ' + all.join(', '));
+      return name;
+    }
+    function value(v) { return /^\d+$/.test(v) ? Number(v) : String(v).toLowerCase(); }
+    if (m[3]) {
+      var col = column(m[3]), op = OPS[m[4].trim().toLowerCase().replace('ilike', 'like')];
+      var want = value(m[5].replace(/^'|'$/g, '')), isLike = op === OPS.like;
+      rows = rows.filter(function (r) { return isLike ? op(String(value(r[col])), String(want)) : op(value(r[col]), want); });
+    }
+    if (m[6]) {
+      var by = column(m[6]), sign = /desc/i.test(m[7] || '') ? -1 : 1;
+      rows.sort(function (a, b) { return (value(a[by]) > value(b[by]) ? 1 : value(a[by]) < value(b[by]) ? -1 : 0) * sign; });
+    }
+    if (/^count\(\*\)$/i.test(m[1])) { rows = [{ count: rows.length }]; all = ['count']; }
+    else if (m[1] !== '*') all = m[1].split(',').map(column);
+    if (m[8]) rows = rows.slice(0, Number(m[8]));
+    return formatTable(all, rows);
+  }
+  function formatTable(cols, rows) {
+    var count = '(' + rows.length + (rows.length === 1 ? ' row)' : ' rows)');
+    var widths = cols.map(function (c) {
+      return Math.max.apply(null, [c.length].concat(rows.map(function (r) { return String(r[c]).length; })));
+    });
+    var total = widths.reduce(function (a, b) { return a + b + 3; }, 0);
+    if (total * 9 > body.clientWidth) {
+      // too wide for the window: same as psql's \\x expanded display
+      var pad = Math.max.apply(null, cols.map(function (c) { return c.length; }));
+      return rows.map(function (r, i) {
+        return '-[ RECORD ' + (i + 1) + ' ]-\n' + cols.map(function (c) { return c.padEnd(pad) + ' | ' + r[c]; }).join('\n');
+      }).concat(count).join('\n');
+    }
+    function line(cells) { return cells.map(function (c, i) { return ' ' + String(c).padEnd(widths[i]) + ' '; }).join('|'); }
+    return [line(cols), widths.map(function (w) { return '-'.repeat(w + 2); }).join('+')]
+      .concat(rows.map(function (r) { return line(cols.map(function (c) { return r[c]; })); }), count).join('\n');
+  }
+
+  /* ---------- self tests: these really inspect the page ---------- */
+  function pytest() {
+    var ids = Object.keys(FILES).map(function (f) { return FILES[f]; });
+    var tests = {
+      test_sis_is_left_of_massis: function () { return window.Massis.order()[0] === 'Sis'; },
+      test_every_file_has_a_section: function () { return ids.every(function (id) { return document.getElementById(id); }); },
+      test_links_use_https_or_mailto: function () {
+        return Array.from(document.querySelectorAll('main a')).every(function (a) { return /^(https|mailto):/.test(a.href); });
+      },
+      test_no_sideways_scroll: function () { return document.documentElement.scrollWidth <= window.innerWidth; },
+      test_sql_counts_projects: function () { return TABLES.projects().length === document.querySelectorAll('.panel').length; },
+      test_input_is_not_html: function () { return !out.querySelector('img, script'); }
+    };
+    var t0 = performance.now(), names = Object.keys(tests), failed = 0;
+    var lines = names.map(function (name) {
+      var ok = !!tests[name]();
+      if (!ok) failed++;
+      return 'test_page.py::' + name + (ok ? ' PASSED' : ' FAILED');
+    });
+    print('collected ' + names.length + ' items\n' + lines.join('\n'));
+    print((failed ? failed + ' failed, ' : '') + (names.length - failed) + ' passed in ' + ((performance.now() - t0) / 1000).toFixed(3) + 's', failed ? 'out-err' : 'prompt');
+  }
+
+  /* ---------- matrix rain in Armenian ---------- */
+  function matrix() {
+    if (reduceMotion) return print('matrix: skipped, your system asks for reduced motion', 'out-dim');
+    var cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.className = 'matrix';
+    var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, size = 18;
+    var drops = Array.from({ length: Math.ceil(W / size) }, function () { return Math.random() * -H / size; });
+    var rgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb');
+    document.body.appendChild(cv);
+    g.fillStyle = '#05070a';
+    g.fillRect(0, 0, W, H);
+    g.font = size - 2 + 'px "Fira Code", monospace';
+    var timer = setInterval(function () {
+      g.fillStyle = 'rgba(5,7,10,.09)';
+      g.fillRect(0, 0, W, H);
+      drops.forEach(function (y, i) {
+        // Ա to Ֆ, U+0531 to U+0556
+        var letter = String.fromCharCode(0x531 + Math.floor(Math.random() * 38));
+        g.fillStyle = Math.random() < 0.08 ? '#fff' : 'rgb(' + rgb + ')';
+        g.fillText(letter, i * size, y * size);
+        drops[i] = y * size > H && Math.random() > 0.96 ? 0 : y + 1;
+      });
+    }, 50);
+    function stop(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      clearInterval(timer);
+      cv.remove();
+      document.removeEventListener('keydown', stop, true);
+      activeGame = null;
+    }
+    cv.addEventListener('click', stop);
+    document.addEventListener('keydown', stop, true);
+    activeGame = stop;
+    print('Wake up, Neo. Any key or tap returns.', 'out-dim');
+  }
 
   /* ---------- themes ---------- */
   var THEMES = ['phosphor', 'amber', 'ice'];
@@ -77,7 +218,7 @@
     help: { about: 'this list', run: function () {
       var names = Object.keys(COMMANDS).filter(function (n) { return COMMANDS[n].about; });
       print(names.map(function (n) { return n.padEnd(11) + COMMANDS[n].about; }).join('\n'));
-      print('Section names (about, stack, cv…) jump there. Tab completes, ↑ recalls.', 'out-dim');
+      print('Section names (about, stack, cv…) jump there. Tab completes, ↑ recalls, | pipes.', 'out-dim');
     } },
     ls: { about: 'list files', run: function () {
       print(Object.keys(FILES).map(function (f) { return /\./.test(f) ? f : f + '/'; }).join('   '));
@@ -89,15 +230,56 @@
       print(readSection(id));
     } },
     neofetch: { about: 'system summary', run: neofetch },
-    massis: { about: 'flip | yerevan | reversed | dawn | day | dusk | night', run: function (args) {
+    select: { about: '* from projects | experience | skills', run: function (args, raw) {
+      try { print(query(raw)); } catch (e) { print('ERROR: ' + e.message, 'out-err'); }
+    } },
+    grep: { about: 'search everything, e.g. grep redis', run: function (args, raw, stdin) {
+      if (!args[0]) return print('usage: grep <word>', 'out-dim');
+      var word = args.join(' ').replace(/^["']|["']$/g, '');
+      var found = [];
+      function scan(source, prefix) {
+        source.split('\n').forEach(function (line) {
+          if (line.toLowerCase().indexOf(word) >= 0) found.push(prefix + line.trim());
+        });
+      }
+      if (stdin !== undefined) scan(stdin, '');
+      else Object.keys(FILES).forEach(function (f) { scan(readSection(FILES[f]), f + ': '); });
+      print(found.length ? found.join('\n') : 'no matches for ' + word, found.length ? '' : 'out-dim');
+    } },
+    open: { about: 'open a project, e.g. open shoplux', run: function (args) {
+      var name = args.join('');
+      var hit = Array.from(document.querySelectorAll('.panel h3 a')).find(function (a) {
+        return name && a.textContent.toLowerCase().replace(/\s/g, '').indexOf(name) === 0;
+      });
+      if (!hit) return print('open: try shoplux, travelculturehub, baregorc or armeniancasa', 'out-err');
+      print('opening ' + hit.href);
+      openUrl(hit.href);
+    } },
+    pytest: { about: 'test this page', run: pytest },
+    matrix: { about: 'Armenian digital rain', run: matrix },
+    cowsay: { about: 'takes a pipe: whoami | cowsay', run: function (args, raw, stdin) {
+      var words = (stdin !== undefined ? stdin : raw.replace(/^cowsay\s*/i, '') || 'moo').split(/\s+/);
+      var max = Math.min(40, Math.floor(body.clientWidth / 9) - 6), lines = [''];
+      words.forEach(function (w) {
+        var last = lines[lines.length - 1];
+        if (last && (last + ' ' + w).length > max) lines.push(w); else lines[lines.length - 1] = last ? last + ' ' + w : w;
+      });
+      var wide = Math.max.apply(null, lines.map(function (l) { return l.length; }));
+      print(' ' + '_'.repeat(wide + 2) + '\n' + lines.map(function (l) { return '| ' + l.padEnd(wide) + ' |'; }).join('\n') +
+        '\n ' + '-'.repeat(wide + 2) + '\n   \\   ^__^\n    \\  (oo)\\_______\n       (__)\\       )\\/\\\n           ||----w |\n           ||     ||');
+    } },
+    wc: { run: function (args, raw, stdin) { print(stdin === undefined ? 'usage: cat about.md | wc' : stdin.split('\n').length + ' lines, ' + stdin.split(/\s+/).length + ' words'); } },
+    head: { run: function (args, raw, stdin) { print(stdin === undefined ? 'usage: git log | head' : stdin.split('\n').slice(0, 5).join('\n')); } },
+    uptime: { run: function () { print('this tab has been up ' + Math.floor(performance.now() / 60000) + ' min ' + Math.floor(performance.now() / 1000) % 60 + ' s'); } },
+    massis: { about: 'flip | yerevan | far | dawn | day | dusk | night', run: function (args) {
       var arg = args[0] || 'flip';
       if (arg === 'flip') arg = window.Massis.flip();
-      else if (arg === 'yerevan' || arg === 'reversed') window.Massis.look(arg);
+      else if (arg === 'yerevan' || arg === 'far') window.Massis.look(arg);
       else if (window.Massis.phases.indexOf(arg) >= 0) {
         window.Massis.phase(arg);
         return print('light set to ' + arg);
       } else return print('massis: unknown option ' + arg, 'out-err');
-      print(arg === 'reversed' ? 'Massis left, Sis right: the reversed view' : 'Sis left, Massis right: the view from Yerevan');
+      print(arg === 'far' ? 'Massis left, Sis right: the view from the far side' : 'Sis left, Massis right: the view from Yerevan');
     } },
     theme: { about: THEMES.join(' | '), run: function (args) {
       var name = args[0] || THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
@@ -113,7 +295,7 @@
       print(history.map(function (h, i) { return String(i + 1).padStart(3) + '  ' + h; }).join('\n'));
     } },
     clear: { about: 'clean the screen', run: function () { out.textContent = ''; } },
-    whoami: { run: function () { print('Hayk Eminyan, Python backend engineer, Porto PT'); } },
+    whoami: { run: function () { print('Hayk Eminyan, Python backend & AI engineer, Porto PT'); } },
     pwd: { run: function () { print('/home/hayk'); } },
     echo: { run: function (args, raw) { print(raw.replace(/^echo\s*/i, '').replace(/^\$status$/i, 'available for contract & full-time backend roles')); } },
     git: { run: function (args) {
@@ -140,20 +322,20 @@
 
   function neofetch() {
     var art = [
-      '      /\\            ',
-      '     /**\\           ',
-      '    /****\\     /\\   ',
-      '   /  \\   \\   /  \\  ',
-      '  /    \\   \\_/    \\ ',
-      ' /      \\          \\'
+      '             /\\      ',
+      '            /**\\     ',
+      '    /\\     /****\\    ',
+      '   /**\\   /  \\   \\   ',
+      '  /    \\_/    \\   \\  ',
+      ' /                  \\'
     ];
     var info = [
       'hayk@eminyan',
-      'OS      Python backend engineer',
+      'OS      Python backend & AI engineer',
       'Host    Porto, Portugal',
       'Kernel  Lomonosov MSU, Mechanics & Mathematics',
       'Uptime  shipping since 2019',
-      'Shell   FastAPI, Django, PostgreSQL',
+      'Shell   FastAPI, Django, PostgreSQL, Pydantic AI',
       'Theme   ' + currentTheme()
     ];
     var narrow = body.clientWidth < 560;
@@ -248,6 +430,8 @@
     history.push(raw);
     cursor = history.length;
 
+    var stages = raw.split('|').map(function (s) { return s.trim(); });
+    if (stages.length > 1) return runPipe(stages);
     var args = raw.toLowerCase().split(/\s+/), name = args.shift();
     name = Object.hasOwn(ALIASES, name) ? ALIASES[name] : name;
     if (Object.hasOwn(COMMANDS, name)) return COMMANDS[name].run(args, raw);
@@ -261,9 +445,25 @@
     print('command not found: ' + name + ' (try help)', 'out-err');
   }
 
+  var NOT_PIPEABLE = ['snake', 'matrix', 'clear', 'sudo', 'open'];
+  function runPipe(stages) {
+    var stdin, problem;
+    stages.some(function (stage) {
+      var args = stage.toLowerCase().split(/\s+/), name = args.shift();
+      if (!Object.hasOwn(COMMANDS, name)) problem = 'command not found: ' + name;
+      else if (NOT_PIPEABLE.indexOf(name) >= 0) problem = name + ': does not work in a pipe';
+      if (problem) return true;
+      piped = [];
+      try { COMMANDS[name].run(args, stage, stdin); } finally { stdin = piped.join('\n'); piped = null; }
+      return false;
+    });
+    print(problem || stdin, problem ? 'out-err' : '');
+  }
+
   function complete() {
     var parts = input.value.split(/\s+/), last = parts.pop().toLowerCase();
-    var sub = { massis: ['flip', 'yerevan', 'reversed'].concat(window.Massis.phases), theme: THEMES, cat: Object.keys(FILES), sudo: ['hire hayk'], git: ['log'] };
+    var sub = { massis: ['flip', 'yerevan', 'far'].concat(window.Massis.phases), theme: THEMES, cat: Object.keys(FILES), sudo: ['hire hayk'], git: ['log'], open: ['shoplux', 'travelculturehub', 'baregorc', 'armeniancasa'],
+      select: ['* from projects', '* from experience', '* from skills'] };
     var pool = parts.length ? sub[parts[0].toLowerCase()] || [] : Object.keys(COMMANDS).concat(Object.keys(FILES).map(function (f) { return FILES[f]; }));
     var hits = pool.filter(function (c) { return c.indexOf(last) === 0; });
     if (hits.length === 1) input.value = parts.concat(hits[0]).join(' ') + ' ';
@@ -285,6 +485,9 @@
     } else if (e.key === 'Tab' && !e.shiftKey && input.value.trim()) {
       // an empty prompt or no match lets Tab move focus as usual
       if (complete()) e.preventDefault();
+    } else if (e.key === 'l' && e.ctrlKey) {
+      e.preventDefault();
+      COMMANDS.clear.run();
     } else if (e.key === 'Escape') input.blur();
   });
   body.addEventListener('click', function () {
@@ -301,8 +504,8 @@
 
   /* ---------- boot ---------- */
   var BOOT = [
-    ['whoami', 'Hayk Eminyan, Python backend engineer, Porto PT'],
-    ['ls ~/currently/', 'building shoplux.casa (async e-commerce, live)\nlearning portuguese  [######..............] A2\nopen-to: remote / hybrid roles, EU-based teams'],
+    ['whoami', 'Hayk Eminyan, Python backend & AI engineer, Porto PT'],
+    ['ls ~/currently/', 'building shoplux.casa (adding AI product discovery)\nlearning portuguese  [######..............] A2\nopen-to: remote / hybrid roles, EU-based teams'],
     ['echo $STATUS', 'available for contract & full-time backend roles']
   ];
   var bootTimer = null, booted = false, step = 0, typing = null;

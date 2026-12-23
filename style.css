@@ -101,6 +101,8 @@ h1 { margin: 0; color: var(--fg-hi); font-size: clamp(30px, 5vw, 50px); font-wei
 #cmdInput { flex: 1; min-width: 0; padding: 0; background: none; border: 0; outline: 0; color: var(--fg-hi); font: inherit; caret-color: var(--accent); caret-shape: block; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
+canvas.matrix { position: fixed; inset: 0; z-index: 20; cursor: pointer; }
+
 /* ---------- sections ---------- */
 section.block { padding: 0 0 72px; }
 h2 { font-variant-ligatures: none; margin: 0 0 24px; color: var(--fg-hi); font-size: 20px; font-weight: 600; }
@@ -114,7 +116,7 @@ h2 span { color: var(--accent); }
 .tree li:last-child::before { content: "└─ "; }
 
 /* TUI panels: the title sits in the border */
-.projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
+.projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
 .panel {
   position: relative; display: flex; flex-direction: column;
   padding: 24px 18px 16px;
@@ -129,6 +131,7 @@ h2 span { color: var(--accent); }
 .panel p { margin: 0 0 14px; font-size: 14px; }
 .panel .host { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: var(--fg-dim); font-size: 13px; }
 .live { color: var(--accent); }
+.source { position: relative; z-index: 1; margin-right: 10px; }
 .tags { margin-top: auto; color: var(--fg-dim); font-size: 12.5px; }
 
 /* git graph */
@@ -140,6 +143,8 @@ h2 span { color: var(--accent); }
 .log li::after { content: ""; position: absolute; left: 0; top: 14px; width: 11px; height: 11px; border: 1px solid var(--accent); border-radius: 50%; background: var(--bg); }
 .log li:first-child::after { background: var(--accent); }
 .log time { color: var(--fg-dim); }
+.log p { margin: 0; }
+.log .detail { max-width: 72ch; color: var(--fg-dim); font-size: 14px; }
 .log strong { color: var(--fg-hi); font-weight: 500; }
 .head { color: var(--apricot); }
 
