@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hayk Eminyan — Python Backend Engineer</title>
-<meta name="description" content="Hayk Eminyan — Python backend engineer based in Porto, Portugal. FastAPI, Django, SQLAlchemy, PostgreSQL, Redis, Kubernetes.">
+<title>Hayk Eminyan — Python Backend &amp; AI Engineer</title>
+<meta name="description" content="Hayk Eminyan — Python backend and AI engineer based in Porto, Portugal. FastAPI, Django, PostgreSQL, Pydantic AI, RAG, Redis, Kubernetes.">
 <meta name="theme-color" content="#05070a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070a'/%3E%3Cpath d='M2 26 12 7l8 14 4-6 6 11z' fill='%233ddc84'/%3E%3Cpath d='m12 7-3.7 7 3-1.5 2 2 2.7-.5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070a'/%3E%3Cpath d='M1 26 8 16l4.5 5L21 6l10 20z' fill='%233ddc84'/%3E%3Cpath d='m21 6-3.4 6 2.2-1 1.5 1.6 1.6-1.4 1.1.8zM8 16l-2.1 3L8 18.3l1.9-.2z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,12 +19,12 @@
 <body>
 
 <header class="scene">
-  <canvas id="massis" role="img" aria-label="ASCII rendering of Massis and Sis, reversed: Massis on the left, Sis on the right. Drag to orbit."></canvas>
+  <canvas id="massis" role="img" aria-label="ASCII rendering of Sis and Massis as seen from Yerevan: small Sis on the left, big Massis on the right. Drag to orbit."></canvas>
   <div class="wrap">
     <div class="scene-top">
       <div id="title">
         <h1>Hayk Eminyan</h1>
-        <p class="role">Python backend engineer, Porto</p>
+        <p class="role">Python backend &amp; AI engineer, Porto</p>
       </div>
       <div class="view">
         <span id="bearing"></span>
@@ -48,8 +48,11 @@
   <div class="chips">
     <button class="btn" type="button" data-run="help">help</button>
     <button class="btn" type="button" data-run="neofetch">neofetch</button>
-    <button class="btn" type="button" data-run="theme">theme</button>
+    <button class="btn" type="button" data-run="select * from projects">select * from projects</button>
+    <button class="btn" type="button" data-run="pytest">pytest</button>
+    <button class="btn" type="button" data-run="matrix">matrix</button>
     <button class="btn" type="button" data-run="snake">snake</button>
+    <button class="btn" type="button" data-run="theme">theme</button>
     <button class="btn" type="button" data-run="rm -rf /">rm -rf /</button>
   </div>
 </div>
@@ -59,8 +62,9 @@
   <section id="about" class="block">
     <h2><span>$</span> cat about.md</h2>
     <div class="content">
-      <p class="lede">Python backend engineer based in Porto, Portugal. Five-plus years delivering production-ready backend systems, including three years building products independently from architecture to deployment. Experienced in FastAPI and Django, applying software engineering principles, SOLID, and design patterns such as Repository, Factory, Builder, and Strategy to build scalable, maintainable applications. Strong focus on database design, asynchronous programming, performance optimization, Docker, CI/CD, and automated quality through comprehensive unit and integration testing. Equally comfortable leading end-to-end development or contributing to collaborative engineering teams.</p>
-      <p class="lede">Currently building <a href="https://shoplux.casa">ShopLux</a>, learning Portuguese, and open to remote or hybrid backend roles with EU-based teams.</p>
+      <p class="lede">Python backend and AI engineer based in Porto, Portugal. Six years delivering production-ready backend systems, including three years building products independently from architecture to deployment. Experienced in FastAPI and Django, applying software engineering principles, SOLID, and design patterns such as Repository, Factory, Builder, and Strategy to build scalable, maintainable applications. Strong focus on database design, asynchronous programming, performance optimization, Docker, CI/CD, and automated quality through comprehensive unit and integration testing. Equally comfortable leading end-to-end development or contributing to collaborative engineering teams.</p>
+      <p class="lede">I also build AI agents: tool calling, retrieval with pgvector, structured output and evals. The shopping assistant I built for <a href="https://shoplux.casa">ShopLux</a> now uses about 50% fewer tokens per request.</p>
+      <p class="lede">Currently extending ShopLux with AI product discovery, building Western Armenian learning materials for <a href="https://history.baregorc.com">Armenian Casa</a>, and learning Portuguese. Open to remote or hybrid backend roles and to clients across Europe.</p>
     </div>
   </section>
 
@@ -69,35 +73,35 @@
     <div class="content tree">
       <div>
         <h3>Languages</h3>
-        <ul><li>Python</li><li>TypeScript</li><li>JavaScript</li></ul>
+        <ul><li>Python</li><li>SQL</li><li>TypeScript</li><li>JavaScript</li></ul>
       </div>
       <div>
         <h3>Frameworks</h3>
-        <ul><li>FastAPI</li><li>Django</li><li>Flask</li></ul>
+        <ul><li>FastAPI</li><li>Django</li><li>Flask</li><li>Strawberry GraphQL</li><li>Angular</li><li>Tailwind CSS</li><li>Jinja2</li></ul>
       </div>
       <div>
-        <h3>Databases</h3>
-        <ul><li>PostgreSQL</li><li>MongoDB</li><li>Redis</li><li>MySQL</li></ul>
+        <h3>AI agents</h3>
+        <ul><li>Pydantic AI</li><li>RAG</li><li>pgvector</li><li>Tool calling</li><li>Pydantic Evals</li><li>Ollama</li><li>Gemini API</li></ul>
       </div>
       <div>
-        <h3>Async &amp; Tasks</h3>
-        <ul><li>SQLAlchemy 2 (async)</li><li>Celery</li><li>aiohttp</li></ul>
+        <h3>Data</h3>
+        <ul><li>PostgreSQL</li><li>MongoDB</li><li>Redis</li><li>MySQL</li><li>SQLAlchemy 2 (async)</li><li>Alembic</li><li>Azure Cosmos DB</li></ul>
       </div>
       <div>
-        <h3>Cloud &amp; Infra</h3>
-        <ul><li>Kubernetes</li><li>Google Cloud</li><li>Azure</li><li>DigitalOcean</li></ul>
+        <h3>Async &amp; messaging</h3>
+        <ul><li>Celery</li><li>RabbitMQ</li><li>asyncio</li><li>aiohttp</li></ul>
       </div>
       <div>
-        <h3>DevOps</h3>
-        <ul><li>Docker</li><li>Nginx</li><li>Vercel</li></ul>
+        <h3>Cloud &amp; infra</h3>
+        <ul><li>Docker</li><li>Kubernetes</li><li>GCP</li><li>Azure</li><li>AWS S3</li><li>DigitalOcean</li><li>Cloudflare</li><li>Nginx</li><li>Vercel</li></ul>
       </div>
       <div>
-        <h3>Observability</h3>
-        <ul><li>Prometheus</li><li>Grafana</li><li>Sentry</li></ul>
+        <h3>Auth &amp; payments</h3>
+        <ul><li>OAuth2</li><li>JWT</li><li>Google SSO</li><li>2FA</li><li>KYC flows</li><li>Stripe</li></ul>
       </div>
       <div>
-        <h3>Frontend</h3>
-        <ul><li>Angular</li><li>Tailwind CSS</li><li>Jinja2</li></ul>
+        <h3>Observability &amp; tests</h3>
+        <ul><li>Prometheus</li><li>Grafana</li><li>Loki</li><li>Sentry</li><li>Logfire</li><li>Pytest</li></ul>
       </div>
     </div>
   </section>
@@ -107,21 +111,27 @@
     <div class="content projects">
       <article class="panel">
         <h3><a href="https://shoplux.casa">ShopLux</a></h3>
-        <p class="host"><span>shoplux.casa</span> <span class="live">● live</span></p>
-        <p>Solo-architected async e-commerce platform, still shipping.</p>
-        <p class="tags">FastAPI, SQLAlchemy2, asyncpg, PostgreSQL, Redis, Celery, Grafana, Docker</p>
+        <p class="host"><span class="domain">shoplux.casa</span> <span><span class="live">● live</span></span></p>
+        <p>Multi-vendor luxury fashion marketplace, built solo from the database up: Stripe checkout, stock handling and an AI shopping assistant.</p>
+        <p class="tags">FastAPI, SQLAlchemy 2, PostgreSQL, Redis, Celery, RabbitMQ, Stripe, Pydantic AI, pgvector, Docker</p>
       </article>
       <article class="panel">
-        <h3><a href="https://travelculturehub.com">TravelCultureHub</a></h3>
-        <p class="host"><span>travelculturehub.com</span> <span class="live">● live</span></p>
-        <p>Cultural content aggregator — REST + GraphQL, NLP/scraping ingestion pipelines, 8 custom-built pages, zero JS framework.</p>
-        <p class="tags">FastAPI, Strawberry, Django 6, PostgreSQL, Celery, Sentry</p>
+        <h3><a href="https://exhibitions.baregorc.com">TravelCultureHub</a></h3>
+        <p class="host"><span class="domain">exhibitions.baregorc.com</span> <span><a class="source" href="https://github.com/haykeminyan/culture_aggregator">source</a> <span class="live">● live</span></span></p>
+        <p>Cultural events aggregator. Scraping pipelines bring exhibitions, events and discounts from many sources into one place, with REST and GraphQL APIs.</p>
+        <p class="tags">FastAPI, Strawberry GraphQL, PostgreSQL, Redis, Celery, Sentry</p>
       </article>
       <article class="panel">
         <h3><a href="https://baregorc.com">BareGorc</a></h3>
-        <p class="host"><span>baregorc.com</span> <span class="live">● live</span></p>
-        <p>NGO directory platform — shared backend with TravelCultureHub, custom editorial admin for non-technical staff.</p>
-        <p class="tags">Django 5, PostgreSQL, Docker, Nginx</p>
+        <p class="host"><span class="domain">baregorc.com</span> <span><span class="live">● live</span></span></p>
+        <p>Multilingual directory of verified charitable organizations, with community news, events and jobs.</p>
+        <p class="tags">Django, PostgreSQL, Redis, Celery</p>
+      </article>
+      <article class="panel">
+        <h3><a href="https://history.baregorc.com">Armenian Casa</a></h3>
+        <p class="host"><span class="domain">history.baregorc.com</span> <span><span class="live">● live</span></span></p>
+        <p>Interactive Armenian history site with historical maps, biographies and multilingual stories. I work on the Angular side.</p>
+        <p class="tags">Angular, TypeScript, Docker, Nginx</p>
       </article>
     </div>
   </section>
@@ -130,14 +140,14 @@
     <h2><span>$</span> git log --graph experience</h2>
     <div class="content">
       <ol class="log">
-        <li><time>2026 – now</time><span><strong>Founder-Engineer</strong> · ShopLux (solo, production) <span class="head">(HEAD)</span></span></li>
-        <li><time>2025 – 2026</time><span><strong>Backend Engineer</strong> · DataHatch (contract)</span></li>
-        <li><time>2025</time><span><strong>Founder-Engineer</strong> · TravelCultureHub / BareGorc (solo, production)</span></li>
-        <li><time>2024</time><span><strong>Backend Engineer</strong> · South Gate Armenia (contract)</span></li>
-        <li><time>2023 – 2024</time><span><strong>Full Stack Engineer</strong> · PM Solution</span></li>
-        <li><time>2021 – 2023</time><span><strong>Full Stack Engineer</strong> · PriceHubble (FastAPI → K8s ML-serving)</span></li>
-        <li><time>2020 – 2021</time><span><strong>Backend Engineer</strong> · Realtify</span></li>
-        <li><time>2019 – 2020</time><span><strong>Backend Engineer (Trainee)</strong> · DataNerds</span></li>
+        <li><time>2026 – now</time><div><p class="what"><strong>Founder-Engineer</strong> · <span class="org">ShopLux / Armenian Casa</span> <span class="head">(HEAD)</span></p><p class="detail">Sole engineer on ShopLux, architecture through production. Now adding AI product discovery.</p></div></li>
+        <li><time>2025 – 2026</time><div><p class="what"><strong>Backend Engineer</strong> · <span class="org">DataHatch</span> (contract)</p><p class="detail">Moved a language-tutor SaaS from Azure Cosmos DB to PostgreSQL and MongoDB, and extended its FastAPI modules without breaking API consumers.</p></div></li>
+        <li><time>2025</time><div><p class="what"><strong>Founder-Engineer</strong> · <span class="org">TravelCultureHub / BareGorc</span> (solo, production)</p><p class="detail">Empty repository to production: REST and GraphQL APIs, scraping and NLP pipelines, Celery workers.</p></div></li>
+        <li><time>2024</time><div><p class="what"><strong>Backend Engineer</strong> · <span class="org">South Gate Armenia</span> (contract)</p><p class="detail">Django microblogging platform, serverless on Vercel, with a KYC flow and Google OAuth.</p></div></li>
+        <li><time>2023 – 2024</time><div><p class="what"><strong>Full Stack Engineer</strong> · <span class="org">PM Solution</span></p><p class="detail">Accounting and business-management applications in Django and Angular.</p></div></li>
+        <li><time>2021 – 2023</time><div><p class="what"><strong>Full Stack Engineer</strong> · <span class="org">PriceHubble</span> (Switzerland)</p><p class="detail">FastAPI microservices routing live traffic to ML models on Kubernetes. Led the migration from Flask to FastAPI.</p></div></li>
+        <li><time>2020 – 2021</time><div><p class="what"><strong>Backend Engineer</strong> · <span class="org">Realtify</span> (Czech Republic, acquired by PriceHubble)</p><p class="detail">Real-estate scraping pipelines and admin tools.</p></div></li>
+        <li><time>2019 – 2020</time><div><p class="what"><strong>Backend Engineer (Trainee)</strong> · <span class="org">DataNerds</span></p><p class="detail">Scraping and analysing real-world datasets.</p></div></li>
       </ol>
       <dl class="kv">
         <dt>education</dt><dd>Lomonosov Moscow State University, Faculty of Mechanics and Mathematics, Dept. of Mathematical and Computer Methods of Analysis (2014–2020)</dd>
@@ -151,9 +161,10 @@
     <div class="content">
       <dl class="kv">
         <dt>email</dt><dd><a href="mailto:ibhayk@gmail.com">ibhayk@gmail.com</a> <button class="btn copy" id="copyEmail" type="button">copy</button></dd>
+        <dt>website</dt><dd><a href="https://aykeminyan.com">aykeminyan.com</a></dd>
         <dt>github</dt><dd><a href="https://github.com/haykeminyan">github.com/haykeminyan</a></dd>
         <dt>linkedin</dt><dd><a href="https://linkedin.com/in/haykeminyan">linkedin.com/in/haykeminyan</a></dd>
-        <dt>location</dt><dd>Porto, Portugal</dd>
+        <dt>location</dt><dd>Porto, Portugal. Authorized to work anywhere in the EU.</dd>
       </dl>
     </div>
   </section>

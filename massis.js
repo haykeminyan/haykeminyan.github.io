@@ -1,7 +1,7 @@
 /* Massis and Sis as an orbitable ASCII heightfield.
    Coordinates are km, x = east, y = north, origin between the two summits.
    Seen from Yerevan, Sis is on the left and Massis on the right. The page
-   opens on the reverse of that: the camera sits on the opposite side. */
+   opens on that view; 'far' puts the camera on the opposite side. */
 (function () {
   'use strict';
 
@@ -17,7 +17,7 @@
     { name: 'Sis', label: '3,896 m', x: 6.4, y: -3.4, h: 2.75, r: 4.1, pow: 1.25 }
   ];
   var FROM_YEREVAN = Math.atan2(-0.886, -0.464); // camera heading, radians
-  var REVERSED = FROM_YEREVAN + Math.PI;
+  var FROM_FAR = FROM_YEREVAN + Math.PI;
 
   /* ---------- terrain ---------- */
   var N = 240, EXT = 27, CELL = (2 * EXT) / (N - 1);
@@ -110,7 +110,7 @@
   }
 
   /* ---------- render ---------- */
-  var angle = reduceMotion ? REVERSED : FROM_YEREVAN;
+  var angle = reduceMotion ? FROM_YEREVAN : FROM_FAR;
   var lastPhase = '';
   var titleBox = { right: 0, bottom: 0 }; // stars stay out from behind the name
 
@@ -202,7 +202,7 @@
   }
 
   /* ---------- motion ---------- */
-  var tween = null, visible = true, lastDraw = 0, side = 'reversed';
+  var tween = null, visible = true, lastDraw = 0, side = 'yerevan';
 
   function orbitTo(target, ms) {
     // always take the short way round from wherever a drag left the camera
@@ -246,13 +246,18 @@
   window.Massis = {
     phases: Object.keys(PHASES),
     flip: function () {
-      side = side === 'reversed' ? 'yerevan' : 'reversed';
-      orbitTo(side === 'reversed' ? REVERSED : FROM_YEREVAN);
+      window.Massis.look(side === 'yerevan' ? 'far' : 'yerevan');
       return side;
     },
     look: function (to) {
       side = to;
-      orbitTo(to === 'reversed' ? REVERSED : FROM_YEREVAN);
+      orbitTo(to === 'far' ? FROM_FAR : FROM_YEREVAN);
+    },
+    order: function () { // summit names from left to right, in the view being shown or heading to
+      var heading = side === 'far' ? FROM_FAR : FROM_YEREVAN;
+      return PEAKS.slice().sort(function (p, q) {
+        return (p.x - q.x) * Math.sin(heading) - (p.y - q.y) * Math.cos(heading);
+      }).map(function (p) { return p.name; });
     },
     phase: function (name) {
       phaseOverride = name;
@@ -270,7 +275,7 @@
   resize();
   if (document.fonts) document.fonts.ready.then(resize);
   if (!reduceMotion) {
-    orbitTo(REVERSED, 2600);
+    orbitTo(FROM_YEREVAN, 2600);
     requestAnimationFrame(frame);
   }
 })();
