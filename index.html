@@ -13,7 +13,10 @@
 <link rel="stylesheet" href="style.css">
 <script>
   // before first paint, so a saved theme doesn't flash green
-  try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'phosphor'; } catch (e) {}
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('theme') || 'phosphor';
+    if (localStorage.getItem('keys')) document.documentElement.dataset.keys = localStorage.getItem('keys');
+  } catch (e) {}
 </script>
 </head>
 <body>
@@ -36,7 +39,14 @@
 
 <div class="wrap hero-term">
   <div class="terminal">
-    <div class="terminal-chrome"><span>hayk@eminyan:~</span><span class="key-hint">press / to focus</span></div>
+    <div class="terminal-chrome">
+      <span>hayk@eminyan:~</span>
+      <span class="key-hint" id="keyHint">press / to focus</span>
+      <span class="modes" role="group" aria-label="Editor keys">
+        <button type="button" data-keys-mode="vim" aria-pressed="false">vim</button>
+        <button type="button" data-keys-mode="emacs" aria-pressed="false">emacs</button>
+      </span>
+    </div>
     <div class="terminal-body" id="termBody">
       <div id="termOut" role="log"></div>
       <form id="cmdLine" hidden>
@@ -183,6 +193,18 @@
   <p>"Talk is cheap. Show me the code." — Linus Torvalds</p>
 </footer>
 
+<div class="modeline" id="modeline" hidden>
+  <dl class="mode-keys" id="modeKeys" hidden></dl>
+  <span id="modeState"></span>
+  <span id="modeFile" role="status"></span>
+  <span id="modePos"></span>
+  <button type="button" id="modeCmd" aria-label="Open the command line"></button>
+  <form id="minibuffer" hidden>
+    <label id="miniLabel" for="miniInput"></label>
+    <input id="miniInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+  </form>
+</div>
+
 <div class="tmux">
   <nav aria-label="Sections">
     <a href="#about">0:about</a>
@@ -197,6 +219,7 @@
 
 <script src="massis.js"></script>
 <script src="terminal.js"></script>
+<script src="editor.js"></script>
 
 </body>
 </html>
