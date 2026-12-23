@@ -255,6 +255,8 @@
       print('opening ' + hit.href);
       openUrl(hit.href);
     } },
+    vim: { about: 'vim keys for this page', run: function () { useKeys('vim'); } },
+    emacs: { about: 'emacs keys for this page', run: function () { useKeys('emacs'); } },
     pytest: { about: 'test this page', run: pytest },
     matrix: { about: 'Armenian digital rain', run: matrix },
     cowsay: { about: 'takes a pipe: whoami | cowsay', run: function (args, raw, stdin) {
@@ -308,7 +310,6 @@
       window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Backend role');
     } },
     python: { run: function () { print('>>> import this\nBeautiful is better than ugly.\nExplicit is better than implicit.\nSimple is better than complex.'); } },
-    vim: { run: function () { print('Opened vim. Closed it for you, you\'re welcome.'); } },
     rm: { run: function (args) {
       if (!/^-(rf|fr)$/.test(args[0] || '')) return print('rm: missing operand', 'out-err');
       print('Nice try. Even Linus wouldn\'t let you run that.', 'out-err');
@@ -318,7 +319,12 @@
       }
     } }
   };
-  var ALIASES = { masis: 'massis', ararat: 'massis', python3: 'python', nvim: 'vim', '?': 'help' };
+  var ALIASES = { masis: 'massis', ararat: 'massis', python3: 'python', nvim: 'vim', vi: 'vim', nano: 'vim', '?': 'help' };
+
+  function useKeys(name) {
+    window.Editor.set(name);
+    print(name + ' keys are on. ' + (name === 'vim' ? ':q' : 'C-x C-c') + ' exits, if you can.');
+  }
 
   function neofetch() {
     var art = [
@@ -348,7 +354,7 @@
     var w = Math.min(36, Math.floor(body.clientWidth / 10) - 4), h = 10;
     var trail = [[5, 6], [4, 6], [3, 6]], dir = [1, 0], queue = [], food, score = 0, timer;
     var board = print('', 'game');
-    print('Arrows, WASD or swipe. Esc quits.', 'out-dim');
+    print('Arrows, WASD, hjkl or swipe. Esc quits.', 'out-dim');
 
     function placeFood() {
       do { food = [Math.floor(Math.random() * w), Math.floor(Math.random() * h)]; } while (hit(food, trail));
@@ -373,7 +379,7 @@
       activeGame = null;
       form.hidden = false;
       print('game over, score ' + score);
-      if (finePointer) input.focus({ preventScroll: true });
+      if (finePointer && !window.Editor.mode()) input.focus({ preventScroll: true });
     }
     function turn(d) {
       var last = queue[queue.length - 1] || dir;
@@ -381,7 +387,8 @@
     }
     function onKey(e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      var dirs = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+      var dirs = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0],
+        h: [-1, 0], j: [0, 1], k: [0, -1], l: [1, 0] };
       var key = e.key.toLowerCase();
       if (key === 'escape') stop();
       else if (dirs[key]) turn(dirs[key]);
@@ -445,7 +452,7 @@
     print('command not found: ' + name + ' (try help)', 'out-err');
   }
 
-  var NOT_PIPEABLE = ['snake', 'matrix', 'clear', 'sudo', 'open'];
+  var NOT_PIPEABLE = ['snake', 'matrix', 'clear', 'sudo', 'open', 'vim', 'emacs'];
   function runPipe(stages) {
     var stdin, problem;
     stages.some(function (stage) {
@@ -498,6 +505,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || document.activeElement === input) return;
+    if (window.Editor.mode() === 'vim' || e.target.id === 'miniInput') return; // vim searches with /
     e.preventDefault();
     input.focus();
   });
@@ -520,7 +528,7 @@
       print(BOOT[step][1]);
     }
     form.hidden = false;
-    if (finePointer && window.scrollY < 200) input.focus({ preventScroll: true });
+    if (finePointer && window.scrollY < 200 && !document.documentElement.dataset.keys) input.focus({ preventScroll: true });
   }
   function typeBoot(i) {
     if (step >= BOOT.length) return finishBoot();
@@ -534,6 +542,17 @@
     bootTimer = setTimeout(typeBoot, 200, 0);
   }
   if (reduceMotion) finishBoot(); else bootTimer = setTimeout(typeBoot, 300, 0);
+
+  window.Terminal = {
+    print: print,
+    focus: function () { finishBoot(); input.focus(); },
+    run: function (raw) {
+      finishBoot();
+      var box = body.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) body.scrollIntoView({ block: 'center', behavior: 'instant' });
+      run(raw);
+    }
+  };
 
   /* ---------- status bar, copy button ---------- */
   var links = Array.from(document.querySelectorAll('.tmux nav a'));

@@ -172,6 +172,39 @@ footer { padding: 8px 0 64px; color: var(--fg-dim); font-size: 13px; }
 footer p { margin: 0 0 6px; }
 footer .sig { color: var(--accent); }
 
+/* ---------- vim / emacs ---------- */
+.modes { display: flex; gap: 4px; margin: -3px -8px -3px 0; }
+.modes button { padding: 2px 9px; background: none; border: 1px solid var(--border); border-radius: 3px; color: var(--fg-body); }
+.modes button:hover { border-color: var(--accent); color: var(--fg-hi); }
+.modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+.key-hint { margin-left: auto; }
+
+.modeline {
+  position: fixed; inset: auto 0 var(--bar); z-index: 10;
+  display: flex; align-items: center; gap: 20px;
+  height: 32px; padding: 0 12px;
+  background: var(--bg-panel); border-top: 1px solid var(--border-strong);
+  color: var(--fg-body); font-size: 13px; font-variant-ligatures: none; white-space: pre;
+}
+.modeline[hidden], #minibuffer[hidden], .mode-keys[hidden] { display: none; }
+[data-keys] body { padding-bottom: calc(var(--bar) + 32px); }
+#modeState { color: var(--accent); font-weight: 600; }
+#modeFile { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#modeCmd { padding: 0 12px; height: 100%; background: none; border: 0; color: var(--fg-hi); }
+#modeCmd:hover { background: var(--accent); color: var(--bg); }
+.busy > span, .busy > #modeCmd { display: none; }
+#minibuffer { display: flex; flex: 1; }
+#miniLabel { color: var(--accent); }
+#miniInput { flex: 1; min-width: 0; padding: 0; background: none; border: 0; outline: 0; color: var(--fg-hi); font: inherit; caret-color: var(--accent); }
+.mode-keys {
+  position: absolute; right: 12px; bottom: 44px;
+  display: grid; grid-template-columns: auto auto; gap: 4px 18px; margin: 0; padding: 14px 16px;
+  background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 3px;
+}
+.mode-keys dt { color: var(--accent); }
+.mode-keys dd { margin: 0; color: var(--fg-hi); }
+::highlight(search) { background: rgba(var(--accent-rgb), .35); color: var(--fg-hi); }
+
 /* ---------- tmux status bar ---------- */
 .tmux {
   position: fixed; inset: auto 0 0; z-index: 10;
@@ -203,8 +236,9 @@ footer .sig { color: var(--accent); }
   .view { position: absolute; top: 24px; right: 16px; }
   .hero-term { margin-top: -56px; margin-bottom: 56px; }
   .terminal-body { height: 390px; padding: 12px; }
-  #cmdInput { font-size: 16px; } /* stops iOS zooming on focus */
+  #cmdInput, #miniInput { font-size: 16px; } /* stops iOS zooming on focus */
   .chips .btn { padding: 8px 12px; }
+  .modes button { padding: 5px 12px; }
   section.block { padding-bottom: 56px; }
   .tree { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
   .projects { grid-template-columns: 1fr; }
